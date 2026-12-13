@@ -1,17 +1,24 @@
 const gallery = [...document.querySelectorAll('.zoom')];
 const viewer = document.querySelector('dialog');
-const photo = viewer.querySelector('img');
 let position = 0;
 
-function display(index) {
-  position = (index + gallery.length) % gallery.length;
-  const selected = gallery[position];
-  photo.src = selected.href;
-  photo.alt = selected.querySelector('img').alt;
-  viewer.querySelector('span').textContent = (position + 1) + ' / ' + gallery.length;
-}
+if (gallery.length && viewer && viewer.showModal) {
+  let photo = viewer.querySelector('img');
+  if (!photo) {
+    photo = document.createElement('img');
+    photo.alt = '';
+    viewer.insertBefore(photo, viewer.querySelector('div'));
+  }
 
-if (gallery.length && viewer.showModal) {
+  const display = index => {
+    position = (index + gallery.length) % gallery.length;
+    const selected = gallery[position];
+    const thumb = selected.querySelector('img');
+    photo.src = selected.href;
+    photo.alt = thumb ? thumb.alt : '';
+    viewer.querySelector('span').textContent = (position + 1) + ' / ' + gallery.length;
+  };
+
   gallery.forEach((link, index) => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -27,5 +34,9 @@ if (gallery.length && viewer.showModal) {
   });
   viewer.addEventListener('click', event => {
     if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    photo.removeAttribute('src');
+    photo.alt = '';
   });
 }
